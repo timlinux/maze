@@ -125,6 +125,9 @@ func (ui *UI) updatePlaying(dt float64) {
 		return
 	}
 
+	// Collision radius - smaller value prevents getting stuck
+	const collisionRadius = 0.15
+
 	// Movement speed
 	moveSpeed := ui.player.Speed * dt * 60 // Normalize to 60 FPS
 	turnSpeed := ui.player.TurnSpeed * dt * 60
@@ -137,53 +140,40 @@ func (ui *UI) updatePlaying(dt float64) {
 		ui.player.Angle += turnSpeed
 	}
 
-	// Handle forward/backward movement
-	if ui.moveForward {
-		newX := ui.player.X + cos(ui.player.Angle)*moveSpeed
-		newY := ui.player.Y + sin(ui.player.Angle)*moveSpeed
+	// Calculate desired movement
+	var moveX, moveY float64
 
-		// Check collision with walls
-		if ui.maze.IsWalkableFloat(newX, ui.player.Y, 0.2) {
-			ui.player.X = newX
-		}
-		if ui.maze.IsWalkableFloat(ui.player.X, newY, 0.2) {
-			ui.player.Y = newY
-		}
+	if ui.moveForward {
+		moveX += cos(ui.player.Angle) * moveSpeed
+		moveY += sin(ui.player.Angle) * moveSpeed
 	}
 	if ui.moveBackward {
-		newX := ui.player.X - cos(ui.player.Angle)*moveSpeed*0.6 // Slower backward
-		newY := ui.player.Y - sin(ui.player.Angle)*moveSpeed*0.6
-
-		if ui.maze.IsWalkableFloat(newX, ui.player.Y, 0.2) {
-			ui.player.X = newX
-		}
-		if ui.maze.IsWalkableFloat(ui.player.X, newY, 0.2) {
-			ui.player.Y = newY
-		}
+		moveX -= cos(ui.player.Angle) * moveSpeed * 0.6
+		moveY -= sin(ui.player.Angle) * moveSpeed * 0.6
 	}
-
-	// Handle strafing
 	if ui.strafeLeft {
-		strafeAngle := ui.player.Angle - 1.5708 // 90 degrees left
-		newX := ui.player.X + cos(strafeAngle)*moveSpeed*0.7
-		newY := ui.player.Y + sin(strafeAngle)*moveSpeed*0.7
-
-		if ui.maze.IsWalkableFloat(newX, ui.player.Y, 0.2) {
-			ui.player.X = newX
-		}
-		if ui.maze.IsWalkableFloat(ui.player.X, newY, 0.2) {
-			ui.player.Y = newY
-		}
+		strafeAngle := ui.player.Angle - 1.5708
+		moveX += cos(strafeAngle) * moveSpeed * 0.7
+		moveY += sin(strafeAngle) * moveSpeed * 0.7
 	}
 	if ui.strafeRight {
-		strafeAngle := ui.player.Angle + 1.5708 // 90 degrees right
-		newX := ui.player.X + cos(strafeAngle)*moveSpeed*0.7
-		newY := ui.player.Y + sin(strafeAngle)*moveSpeed*0.7
+		strafeAngle := ui.player.Angle + 1.5708
+		moveX += cos(strafeAngle) * moveSpeed * 0.7
+		moveY += sin(strafeAngle) * moveSpeed * 0.7
+	}
 
-		if ui.maze.IsWalkableFloat(newX, ui.player.Y, 0.2) {
+	// Apply movement with wall sliding
+	if moveX != 0 || moveY != 0 {
+		ui.applyMovement(moveX, moveY, collisionRadius)
+	}
+
+	// Apply small pushback from walls to prevent getting stuck on edges
+	pushX, pushY := ui.maze.GetWallPushback(ui.player.X, ui.player.Y, collisionRadius)
+	if pushX != 0 || pushY != 0 {
+		newX := ui.player.X + pushX
+		newY := ui.player.Y + pushY
+		if ui.maze.IsWalkableFloat(newX, newY, collisionRadius) {
 			ui.player.X = newX
-		}
-		if ui.maze.IsWalkableFloat(ui.player.X, newY, 0.2) {
 			ui.player.Y = newY
 		}
 	}
@@ -195,6 +185,29 @@ func (ui *UI) updatePlaying(dt float64) {
 		ui.gameState.Completed = true
 		ui.gameState.EndTime = time.Now().Unix()
 		ui.currentScreen = UIScreenCelebration
+	}
+}
+
+// applyMovement applies movement with wall sliding collision detection
+func (ui *UI) applyMovement(moveX, moveY, radius float64) {
+	// Try full movement first
+	newX := ui.player.X + moveX
+	newY := ui.player.Y + moveY
+
+	if ui.maze.IsWalkableFloat(newX, newY, radius) {
+		ui.player.X = newX
+		ui.player.Y = newY
+		return
+	}
+
+	// Try X movement only (slide along Y wall)
+	if moveX != 0 && ui.maze.IsWalkableFloat(newX, ui.player.Y, radius) {
+		ui.player.X = newX
+	}
+
+	// Try Y movement only (slide along X wall)
+	if moveY != 0 && ui.maze.IsWalkableFloat(ui.player.X, newY, radius) {
+		ui.player.Y = newY
 	}
 }
 

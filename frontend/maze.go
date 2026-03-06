@@ -85,15 +85,20 @@ func (m *Maze) IsWalkable(x, y int) bool {
 // IsWalkableFloat checks if a floating point position is walkable
 // Uses a small collision radius for the player
 func (m *Maze) IsWalkableFloat(x, y float64, radius float64) bool {
-	// Check the corners of the collision box
-	corners := []struct{ x, y float64 }{
-		{x - radius, y - radius},
-		{x + radius, y - radius},
-		{x - radius, y + radius},
-		{x + radius, y + radius},
+	// Check multiple points around the player for collision
+	// Using 8 points (corners + cardinal directions) for smoother collision
+	checkPoints := []struct{ x, y float64 }{
+		{x - radius, y - radius}, // top-left
+		{x + radius, y - radius}, // top-right
+		{x - radius, y + radius}, // bottom-left
+		{x + radius, y + radius}, // bottom-right
+		{x, y - radius},          // top
+		{x, y + radius},          // bottom
+		{x - radius, y},          // left
+		{x + radius, y},          // right
 	}
 
-	for _, c := range corners {
+	for _, c := range checkPoints {
 		cellX := int(c.x)
 		cellY := int(c.y)
 		if !m.IsWalkable(cellX, cellY) {
@@ -102,6 +107,33 @@ func (m *Maze) IsWalkableFloat(x, y float64, radius float64) bool {
 	}
 
 	return true
+}
+
+// GetWallPushback calculates a small push vector away from nearby walls
+// This prevents the player from getting stuck exactly on wall edges
+func (m *Maze) GetWallPushback(x, y, radius float64) (float64, float64) {
+	pushX, pushY := 0.0, 0.0
+	pushStrength := 0.02
+
+	// Check each cardinal direction for walls
+	// Left
+	if !m.IsWalkable(int(x-radius-0.1), int(y)) {
+		pushX += pushStrength
+	}
+	// Right
+	if !m.IsWalkable(int(x+radius+0.1), int(y)) {
+		pushX -= pushStrength
+	}
+	// Up
+	if !m.IsWalkable(int(x), int(y-radius-0.1)) {
+		pushY += pushStrength
+	}
+	// Down
+	if !m.IsWalkable(int(x), int(y+radius+0.1)) {
+		pushY -= pushStrength
+	}
+
+	return pushX, pushY
 }
 
 // Generate creates a maze using recursive backtracking
