@@ -128,6 +128,10 @@ func (ui *UI) updatePlaying(dt float64) {
 	// Collision radius - smaller value prevents getting stuck
 	const collisionRadius = 0.15
 
+	// Process movement for this frame, then reset flags
+	// This ensures no movement when no keys are pressed
+	defer ui.resetMovement()
+
 	// Movement speed
 	moveSpeed := ui.player.Speed * dt * 60 // Normalize to 60 FPS
 	turnSpeed := ui.player.TurnSpeed * dt * 60
