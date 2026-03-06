@@ -1,15 +1,25 @@
 # Controls
 
-## Movement
+## Movement (Forward/Backward)
 
 | Key | Action |
 |-----|--------|
-| W / Up Arrow | Move forward |
-| S / Down Arrow | Move backward (slower) |
-| A | Strafe left |
-| D | Strafe right |
-| Q / Left Arrow | Turn left |
-| E / Right Arrow | Turn right |
+| W | Move forward |
+| S | Move backward (slower) |
+
+## Rotation (Turning)
+
+| Key | Action |
+|-----|--------|
+| A / Left Arrow | Turn left |
+| D / Right Arrow | Turn right |
+
+## Strafing (Sidestep)
+
+| Key | Action |
+|-----|--------|
+| Q | Strafe left |
+| E | Strafe right |
 
 ## General
 

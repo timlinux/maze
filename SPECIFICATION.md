@@ -37,10 +37,9 @@ graph TD
 **So that** I can find the exit
 
 **Acceptance Criteria:**
-- W/Up Arrow moves forward
-- S/Down Arrow moves backward
-- A/D strafe left/right
-- Q/E or Left/Right arrows turn left/right
+- W moves forward, S moves backward
+- A or Left Arrow turns left, D or Right Arrow turns right
+- Q/E strafe left/right
 - Collision detection prevents walking through walls
 
 ### US-003: Complete Round

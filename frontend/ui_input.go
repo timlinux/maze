@@ -60,13 +60,13 @@ func (ui *UI) handleMenuKey(ev *tcell.EventKey) {
 }
 
 // handlePlayingKey handles playing screen keyboard input
+// Controls are separated into:
+//   Movement: W/S (forward/backward)
+//   Rotation: A/D or Left/Right arrows (turn)
+//   Strafing: Q/E (sidestep)
 func (ui *UI) handlePlayingKey(ev *tcell.EventKey) {
-	// Handle key press (set movement flags)
 	switch ev.Key() {
-	case tcell.KeyUp:
-		ui.moveForward = true
-	case tcell.KeyDown:
-		ui.moveBackward = true
+	// Rotation with arrow keys
 	case tcell.KeyLeft:
 		ui.turnLeft = true
 	case tcell.KeyRight:
@@ -76,18 +76,21 @@ func (ui *UI) handlePlayingKey(ev *tcell.EventKey) {
 		ui.resetMovement()
 	case tcell.KeyRune:
 		switch ev.Rune() {
+		// Movement (forward/backward)
 		case 'w', 'W':
 			ui.moveForward = true
 		case 's', 'S':
 			ui.moveBackward = true
+		// Rotation
 		case 'a', 'A':
-			ui.strafeLeft = true
-		case 'd', 'D':
-			ui.strafeRight = true
-		case 'q', 'Q':
 			ui.turnLeft = true
-		case 'e', 'E':
+		case 'd', 'D':
 			ui.turnRight = true
+		// Strafing (sidestep)
+		case 'q', 'Q':
+			ui.strafeLeft = true
+		case 'e', 'E':
+			ui.strafeRight = true
 		}
 	}
 }

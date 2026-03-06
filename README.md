@@ -39,11 +39,12 @@ make build
 
 | Key | Action |
 |-----|--------|
-| W / Up Arrow | Move forward |
-| S / Down Arrow | Move backward |
+| W | Move forward |
+| S | Move backward |
 | A / Left Arrow | Turn left |
 | D / Right Arrow | Turn right |
-| Q / Escape | Quit |
+| Q / E | Strafe left / right |
+| Escape | Return to menu |
 
 ## How to Play
 
